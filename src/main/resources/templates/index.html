@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DailyPing · 父母报平安，子女一眼安心</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="nav">❤️ DailyPing 父母报平安</div>
+
+<div class="container">
+    <div class="card">
+        <h2>让父母每天报个平安</h2>
+        <p style="color:var(--color-muted); margin-top:0;">
+            父母扫码即可报平安，子女打开页面一眼安心。<br>
+            不需要安装 App，微信扫一扫就能用。
+        </p>
+
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <form method="post" action="/family/create">
+            <label>你的昵称（父母端会显示「给 XX 报平安」）</label>
+            <input type="text" name="childName" placeholder="比如：小张、阿明" required maxlength="20">
+
+            <label>你的联系方式（可选，仅用于温馨提醒复制文案）</label>
+            <input type="tel" name="childContact" placeholder="手机号或邮箱（可不填）" maxlength="40">
+
+            <button type="submit" class="btn btn-primary" style="margin-top:16px;">创建家庭</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;">如何使用？</h3>
+        <ol style="padding-left:20px; line-height:2;">
+            <li>创建家庭，输入你的昵称</li>
+            <li>添加父母（爸爸/妈妈），系统自动生成专属二维码</li>
+            <li>把二维码打印或转发给父母，贴在家中显眼处</li>
+            <li>父母每天用微信扫一扫，选「吃了什么」+「感觉」</li>
+            <li>你打开本页就能一眼看到今日打卡状态</li>
+        </ol>
+        <p style="color:var(--color-muted); font-size:15px; margin:0;">
+            全程无需安装 App，无需微信认证，扫码即用。
+        </p>
+    </div>
+</div>
+</body>
+</html>

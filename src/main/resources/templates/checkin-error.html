@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>出错了</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="nav">❤️ DailyPing</div>
+<div class="container">
+    <div class="card" style="text-align:center;">
+        <div style="font-size:50px;">😢</div>
+        <h2 style="margin-top:8px;">二维码无效</h2>
+        <p style="color:var(--color-muted);" th:text="${error != null ? error : '二维码无效或已失效，请联系子女重新生成。'}"></p>
+        <p style="color:var(--color-muted); font-size:15px;">
+            请让子女在 DailyPing 日报页重新打开二维码页面，重新打印或截图发给您。
+        </p>
+    </div>
+</div>
+</body>
+</html>

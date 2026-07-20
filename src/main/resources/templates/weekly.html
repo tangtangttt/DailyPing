@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本周周报</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="nav">
+    ❤️ <span th:text="${family.childName}"></span> 的本周周报
+    <a th:href="@{|/home/${family.accessToken}|}">日报</a>
+    <a th:href="@{|/family/${family.id}/trend?token=${family.accessToken}|}">趋势</a>
+</div>
+
+<div class="container">
+    <div class="card" style="text-align:center; background:linear-gradient(135deg, #FFF4E6, #FFF9F0);">
+        <div style="font-size:40px;">🏠</div>
+        <h2 style="margin:8px 0;">本周家庭周报</h2>
+        <div style="color:var(--color-muted);">
+            <span th:text="${#temporals.format(weekStart, 'MM月dd日')}"></span>
+            ~
+            <span th:text="${#temporals.format(weekEnd, 'MM月dd日')}"></span>
+        </div>
+    </div>
+
+    <div class="card" th:each="parent : ${parents}" th:with="stat=${parentStats[parent.name]}">
+        <h3 style="margin-top:0;">
+            <span th:if="${parent.relation == 'FATHER'}">👨</span>
+            <span th:if="${parent.relation == 'MOTHER'}">👩</span>
+            <span th:if="${parent.relation == 'OTHER'}">🧓</span>
+            <span th:text="${parent.name}"></span>
+        </h3>
+
+        <div class="stat-row">
+            <div class="stat-item">
+                <div class="num" th:text="${stat.total}">0</div>
+                <div class="label">本周打卡</div>
+            </div>
+            <div class="stat-item">
+                <div class="num" th:text="${stat.goodCount}">0</div>
+                <div class="label">挺好</div>
+            </div>
+            <div class="stat-item">
+                <div class="num" th:text="${stat.badCount}" style="color:var(--color-bad);">0</div>
+                <div class="label">不舒服</div>
+            </div>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(stat.week)}" style="margin-top:12px;">
+            <div style="font-weight:600; margin-bottom:6px;">本周打卡明细：</div>
+            <div th:each="c : ${stat.week}" style="padding:6px 0; border-bottom:1px dashed var(--color-border); font-size:15px;">
+                <span th:text="${#temporals.format(c.checkinDate, 'MM-dd EEE')}"></span>
+                ·
+                <span th:if="${c.mood == 'GOOD'}">😊</span>
+                <span th:if="${c.mood == 'OK'}">🙂</span>
+                <span th:if="${c.mood == 'BAD'}">😞</span>
+                <span th:if="${c.meal == 'BREAKFAST'}">早</span>
+                <span th:if="${c.meal == 'LUNCH'}">午</span>
+                <span th:if="${c.meal == 'DINNER'}">晚</span>
+                <span th:if="${c.meal == 'NONE'}">未吃</span>
+                <span th:if="${c.note != null and !c.note.isEmpty()}"
+                      style="color:var(--color-muted);">（<span th:text="${c.note}"></span>）</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="background:#FFF9F0;">
+        <h3 style="margin-top:0;">💌 给 <span th:text="${family.childName}"></span> 的话</h3>
+        <p style="margin:0; line-height:2; font-size:16px;">
+            <span th:if="${#lists.size(parents) == 0}">这周还没有添加长辈，去日报页添加一位吧 ❤️</span>
+            <span th:if="${#lists.size(parents) > 0}">
+                看来这周家里人都在好好生活，您也能放宽心忙自己的事。<br>
+                周末有空，给家里打个电话吧，他们肯定想你了。 🏠
+            </span>
+        </p>
+    </div>
+
+    <a th:href="@{|/home/${family.accessToken}|}" class="btn btn-secondary" style="margin-top:8px;">返回日报</a>
+</div>
+</body>
+</html>

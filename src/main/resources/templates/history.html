@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史打卡</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="nav">
+    ❤️ <span th:text="${parent.name}"></span> 的打卡历史
+    <a th:href="@{|/home/${family.accessToken}|}">返回日报</a>
+</div>
+
+<div class="container">
+    <div class="card" style="text-align:center;">
+        <div style="font-size:22px; font-weight:600;" th:text="${parent.name}"></div>
+        <div th:if="${streak > 0}" style="margin-top:8px;">
+            <span class="badge badge-streak" th:text="${'连续打卡 ' + streak + ' 天 🌟'}"></span>
+        </div>
+        <div style="color:var(--color-muted); margin-top:4px;">
+            共 <b th:text="${#lists.size(checkins)}"></b> 条打卡记录
+        </div>
+    </div>
+
+    <div th:if="${checkins.isEmpty()}" class="card" style="text-align:center;">
+        <p style="color:var(--color-muted);">还没有打卡记录</p>
+    </div>
+
+    <div th:if="${!checkins.isEmpty()}">
+        <div class="card" th:each="c : ${checkins}">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <b style="font-size:18px;" th:text="${#temporals.format(c.checkinDate, 'yyyy年MM月dd日 EEEE')}"></b>
+                <span style="color:var(--color-muted); font-size:14px;" th:text="${#temporals.format(c.createdAt, 'HH:mm')}"></span>
+            </div>
+            <div>吃了：
+                <span th:if="${c.meal == 'BREAKFAST'}">🍚 早饭</span>
+                <span th:if="${c.meal == 'LUNCH'}">🍜 午饭</span>
+                <span th:if="${c.meal == 'DINNER'}">🍲 晚饭</span>
+                <span th:if="${c.meal == 'NONE'}">🤔 今天还没吃</span>
+            </div>
+            <div>感觉：
+                <span th:if="${c.mood == 'GOOD'}" class="badge badge-good">😊 挺好</span>
+                <span th:if="${c.mood == 'OK'}" class="badge badge-ok">🙂 还行</span>
+                <span th:if="${c.mood == 'BAD'}" class="badge badge-bad">😞 不舒服</span>
+            </div>
+            <div th:if="${c.note != null and !c.note.isEmpty()}" style="margin-top:6px; color:var(--color-muted);">
+                备注：<span th:text="${c.note}"></span>
+            </div>
+            <div th:if="${c.byChild}" style="font-size:13px; color:var(--color-muted); margin-top:4px;">
+                （由子女代报）
+            </div>
+        </div>
+    </div>
+
+    <a th:href="@{|/home/${family.accessToken}|}" class="btn btn-secondary" style="margin-top:8px;">返回日报</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>报平安</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- 打卡成功后的飘心动画 -->
+<div class="celebrate" id="celebrate" style="display:none;"></div>
+
+<div class="parent-page">
+
+    <!-- 已打卡状态页 -->
+    <div th:if="${todayCheckin != null}" class="card" style="text-align:center; background:#FFF9F0;">
+        <div style="font-size:60px;">❤️</div>
+        <div class="title" th:text="${'已给 ' + family.childName + ' 报平安'}">已给 XXX 报平安</div>
+        <div style="font-size:18px; margin:12px 0;">
+            今天吃了：<b th:text="${todayCheckin.meal == 'BREAKFAST' ? '早饭' : (todayCheckin.meal == 'LUNCH' ? '午饭' : (todayCheckin.meal == 'DINNER' ? '晚饭' : '今天还没吃'))}"></b>
+        </div>
+        <div style="font-size:18px; margin:12px 0;">
+            感觉：
+            <span th:if="${todayCheckin.mood == 'GOOD'}">😊 挺好</span>
+            <span th:if="${todayCheckin.mood == 'OK'}">🙂 还行</span>
+            <span th:if="${todayCheckin.mood == 'BAD'}">😞 不舒服</span>
+        </div>
+        <div th:if="${todayCheckin.note != null and !todayCheckin.note.isEmpty()}" style="font-size:18px; margin:12px 0;">
+            备注：<span th:text="${todayCheckin.note}"></span>
+        </div>
+        <div th:if="${streak != null and streak > 0}" style="margin-top:16px;">
+            <span class="badge badge-streak" th:text="${'连续打卡 ' + streak + ' 天 🌟'}"></span>
+        </div>
+        <div style="margin-top:16px; color:var(--color-muted);">明天继续哦！</div>
+
+        <div class="footer-hint">
+            <span style="font-size:14px;">今天报错了？</span>
+            <a href="javascript:void(0)" onclick="resetCheckin()" style="font-size:14px;">点这里重新报</a>
+        </div>
+    </div>
+
+    <!-- 打卡表单 -->
+    <form th:if="${todayCheckin == null}" method="post" th:action="@{|/checkin/${parent.checkinToken}|}" id="checkinForm">
+        <div style="text-align:center; margin:16px 0;">
+            <div style="font-size:50px;">❤️</div>
+            <div class="title" th:text="${'给 ' + family.childName + ' 报平安'}">给 XXX 报平安</div>
+        </div>
+
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        <div th:if="${success}" class="alert alert-success">太好了！<span th:text="${family.childName}"></span> 看到一定很开心 🎉</div>
+
+        <!-- 吃了什么 -->
+        <div class="section-label">今天吃了吗？</div>
+        <div class="option-grid">
+            <label class="option" onclick="selectOpt(this, 'meal', 'BREAKFAST')">
+                <span class="icon">🍚</span>
+                <span>早饭</span>
+                <span class="check">✓</span>
+            </label>
+            <label class="option" onclick="selectOpt(this, 'meal', 'LUNCH')">
+                <span class="icon">🍜</span>
+                <span>午饭</span>
+                <span class="check">✓</span>
+            </label>
+            <label class="option" onclick="selectOpt(this, 'meal', 'DINNER')">
+                <span class="icon">🍲</span>
+                <span>晚饭</span>
+                <span class="check">✓</span>
+            </label>
+            <label class="option option-wide" onclick="selectOpt(this, 'meal', 'NONE')">
+                <span class="icon">🤔</span>
+                <span>今天还没吃</span>
+                <span class="check">✓</span>
+            </label>
+        </div>
+        <input type="hidden" name="meal" id="mealInput" required>
+
+        <!-- 感觉怎么样 -->
+        <div class="section-label">今天感觉怎么样？</div>
+        <div class="option-grid">
+            <label class="option" onclick="selectOpt(this, 'mood', 'GOOD')">
+                <span class="icon">😊</span>
+                <span>挺好</span>
+                <span class="check">✓</span>
+            </label>
+            <label class="option" onclick="selectOpt(this, 'mood', 'OK')">
+                <span class="icon">🙂</span>
+                <span>还行</span>
+                <span class="check">✓</span>
+            </label>
+            <label class="option" onclick="selectOpt(this, 'mood', 'BAD')">
+                <span class="icon">😞</span>
+                <span>不舒服</span>
+                <span class="check">✓</span>
+            </label>
+        </div>
+        <input type="hidden" name="mood" id="moodInput" required>
+
+        <!-- 备注 -->
+        <div class="section-label" style="font-weight:normal; color:var(--color-muted);">
+            [可选] 写点啥
+        </div>
+        <textarea name="note" rows="3" placeholder="说说今天有啥特别的？" maxlength="200"></textarea>
+
+        <!-- 提交按钮 -->
+        <button type="submit" class="btn btn-primary" id="submitBtn">报平安</button>
+
+        <div class="footer-hint" style="margin-top:20px;">
+            <span th:text="${parent.name}"></span> 专属打卡码
+        </div>
+    </form>
+</div>
+
+<script>
+    // 选项选择
+    function selectOpt(el, group, val) {
+        // 清除同组选中
+        document.querySelectorAll('.option').forEach(function(o) {
+            // 同一父节点下的同组选项（简单实现：所有选项都重新判断）
+        });
+        // 同组选项取消选中
+        el.parentNode.querySelectorAll('.option').forEach(function(o) {
+            o.classList.remove('selected');
+        });
+        el.classList.add('selected');
+        document.getElementById(group + 'Input').value = val;
+    }
+
+    // 重新报：清空 todayCheckin 状态，显示表单（前端切换）
+    function resetCheckin() {
+        if (confirm('确定要重新报一次平安吗？今天的记录会被覆盖。')) {
+            // 通过 URL 参数告诉后端要重新填写
+            window.location.href = window.location.pathname + '?edit=1';
+        }
+    }
+
+    // 表单提交时校验
+    document.getElementById('checkinForm')?.addEventListener('submit', function(e) {
+        var meal = document.getElementById('mealInput').value;
+        var mood = document.getElementById('moodInput').value;
+        if (!meal) {
+            e.preventDefault();
+            alert('请选择今天吃了什么');
+            return;
+        }
+        if (!mood) {
+            e.preventDefault();
+            alert('请选择今天感觉怎么样');
+            return;
+        }
+        // 显示按钮变化 + 飘心动画
+        var btn = document.getElementById('submitBtn');
+        btn.textContent = '已报平安 ✓';
+        btn.disabled = true;
+        showCelebrate();
+    });
+
+    // 飘心动画
+    function showCelebrate() {
+        var box = document.getElementById('celebrate');
+        if (!box) return;
+        box.style.display = 'block';
+        var emojis = ['❤️', '🌟', '🌸', '✨', '🎉', '💛'];
+        for (var i = 0; i < 12; i++) {
+            (function(i) {
+                setTimeout(function() {
+                    var h = document.createElement('div');
+                    h.className = 'heart';
+                    h.textContent = emojis[i % emojis.length];
+                    h.style.left = (Math.random() * 100) + '%';
+                    h.style.animationDuration = (1.5 + Math.random() * 1) + 's';
+                    box.appendChild(h);
+                    setTimeout(function() { h.remove(); }, 2500);
+                }, i * 120);
+            })(i);
+        }
+    }
+
+    // 提交成功后自动播放动画（如果有 success 提示）
+    window.addEventListener('load', function() {
+        if (document.querySelector('.alert-success')) {
+            showCelebrate();
+        }
+    });
+</script>
+</body>
+</html>

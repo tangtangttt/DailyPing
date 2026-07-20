@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>代报平安</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="nav">
+    ❤️ 代 <span th:text="${parent.name}"></span> 报平安
+    <a th:href="@{|/home/${family.accessToken}|}">返回</a>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h2 style="margin-top:0;">代报平安</h2>
+        <p style="color:var(--color-muted); margin-top:0;">
+            替 <b th:text="${parent.name}"></b> 填写今日打卡。<br>
+            <span style="font-size:14px;">建议仅在父母出门、住院等特殊情况下使用，不鼓励常态化代打卡。</span>
+        </p>
+
+        <form method="post" th:action="@{|/family/parent/${parent.id}/checkin-for?token=${family.accessToken}|}">
+            <label>今天吃了吗？</label>
+            <div class="option-grid">
+                <label class="option" onclick="selectOpt(this, 'meal', 'BREAKFAST')">
+                    <span class="icon">🍚</span><span>早饭</span><span class="check">✓</span>
+                </label>
+                <label class="option" onclick="selectOpt(this, 'meal', 'LUNCH')">
+                    <span class="icon">🍜</span><span>午饭</span><span class="check">✓</span>
+                </label>
+                <label class="option" onclick="selectOpt(this, 'meal', 'DINNER')">
+                    <span class="icon">🍲</span><span>晚饭</span><span class="check">✓</span>
+                </label>
+                <label class="option option-wide" onclick="selectOpt(this, 'meal', 'NONE')">
+                    <span class="icon">🤔</span><span>今天还没吃</span><span class="check">✓</span>
+                </label>
+            </div>
+            <input type="hidden" name="meal" id="mealInput" required>
+
+            <label style="margin-top:16px;">今天感觉怎么样？</label>
+            <div class="option-grid">
+                <label class="option" onclick="selectOpt(this, 'mood', 'GOOD')">
+                    <span class="icon">😊</span><span>挺好</span><span class="check">✓</span>
+                </label>
+                <label class="option" onclick="selectOpt(this, 'mood', 'OK')">
+                    <span class="icon">🙂</span><span>还行</span><span class="check">✓</span>
+                </label>
+                <label class="option" onclick="selectOpt(this, 'mood', 'BAD')">
+                    <span class="icon">😞</span><span>不舒服</span><span class="check">✓</span>
+                </label>
+            </div>
+            <input type="hidden" name="mood" id="moodInput" required>
+
+            <label>备注（可选）</label>
+            <textarea name="note" rows="2" placeholder="代报原因或备注" maxlength="200"></textarea>
+
+            <button type="submit" class="btn btn-primary" style="margin-top:16px;">代报平安</button>
+            <a th:href="@{|/home/${family.accessToken}|}" class="btn btn-ghost">取消</a>
+        </form>
+    </div>
+</div>
+
+<script>
+    function selectOpt(el, group, val) {
+        el.parentNode.querySelectorAll('.option').forEach(function(o) {
+            o.classList.remove('selected');
+        });
+        el.classList.add('selected');
+        document.getElementById(group + 'Input').value = val;
+    }
+</script>
+</body>
+</html>

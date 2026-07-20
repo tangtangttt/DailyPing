@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>专属打卡二维码</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="nav">
+    ❤️ <span th:text="${parent.name}"></span> 的打卡二维码
+    <a th:href="@{|/home/${family.accessToken}|}">返回日报</a>
+</div>
+
+<div class="container">
+    <div class="card" style="text-align:center;">
+        <div style="font-size:22px; font-weight:600;" th:text="${'「' + parent.name + '」专属打卡二维码'}"></div>
+        <div style="color:var(--color-muted); margin-top:4px;">
+            <span th:if="${parent.relation == 'FATHER'}">爸爸专用</span>
+            <span th:if="${parent.relation == 'MOTHER'}">妈妈专用</span>
+            <span th:if="${parent.relation == 'OTHER'}">长辈专用</span>
+            · 一人一码
+        </div>
+
+        <div class="qr-box" style="margin:20px auto; max-width:360px;">
+            <img th:src="@{|data:image/png;base64,${qrCodeBase64}|}" alt="打卡二维码"
+                 style="width:100%; height:auto; border-radius:12px;">
+            <div style="margin-top:12px; font-size:14px; color:var(--color-muted);">
+                打印尺寸建议 ≥ 5cm × 5cm
+            </div>
+        </div>
+
+        <div style="background:#FFF9F0; padding:14px; border-radius:12px; margin:12px 0; font-size:15px;">
+            <b>使用方法：</b><br>
+            1. 长按上方二维码图片，保存到手机<br>
+            2. 打印出来，或转发给父母<br>
+            3. 父母用微信「扫一扫」扫描，即可打开打卡页<br>
+            4. 把二维码贴在家中显眼处（冰箱贴、门后、餐桌旁）
+        </div>
+
+        <div style="background:#FFF4E6; padding:14px; border-radius:12px; margin:12px 0; font-size:15px; text-align:left;">
+            <b>📋 专属打卡链接（备用）</b><br>
+            <span style="color:var(--color-muted);">父母没扫码习惯？把下面链接发给父母存到微信收藏：</span>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+                <input type="text" id="checkinUrl" th:value="${checkinUrl}" readonly
+                       style="flex:1; font-size:13px;">
+                <button onclick="copyUrl()" class="btn btn-secondary"
+                        style="width:auto; padding:8px 14px; font-size:14px;">复制</button>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:16px;">
+            <button onclick="downloadQr()" class="btn btn-primary" style="flex:1;">下载二维码图片</button>
+            <button onclick="window.print()" class="btn btn-secondary" style="flex:1;">打印</button>
+        </div>
+
+        <div class="footer-hint">
+            <form th:action="@{|/family/parent/${parent.id}/delete?token=${family.accessToken}|}" method="post"
+                  onsubmit="return confirm('确定删除该长辈？所有历史打卡记录也会一起删除。');"
+                  style="margin-top:20px;">
+                <button type="submit" class="btn btn-ghost" style="color:var(--color-bad);">删除该长辈</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function copyUrl() {
+        var input = document.getElementById('checkinUrl');
+        input.select();
+        input.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(input.value).then(function() {
+            alert('打卡链接已复制，可发给父母保存到微信收藏');
+        }).catch(function() {
+            // 降级
+            document.execCommand('copy');
+            alert('打卡链接已复制');
+        });
+    }
+
+    function downloadQr() {
+        var img = document.querySelector('.qr-box img');
+        var a = document.createElement('a');
+        a.href = img.src;
+        a.download = 'dailyping-qrcode.png';
+        a.click();
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温馨提醒</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <div class="nav">
+        ❤️ 温馨提醒
+        <a th:href="@{|/home/${family.accessToken}|}">返回日报</a>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2 style="margin-top:0;">温馨提醒文案</h2>
+            <p style="color:var(--color-muted); margin-top:0;">
+                系统不会自动给父母推送消息，由你主动复制发送，避免父母觉得被机器催促。
+            </p>
+
+            <label>可复制文案（点击下方文本框复制）</label>
+            <textarea id="reminderText" rows="4" readonly style="font-size:18px; background:#FFF9F0;"
+                th:text="${reminderText}"></textarea>
+
+            <button onclick="copyText()" class="btn btn-primary" style="margin-top:12px;">复制文案</button>
+
+            <div style="margin-top:16px; padding:12px; background:#FFF4E6; border-radius:12px; font-size:15px;">
+                <b>使用方法：</b><br>
+                1. 点击上方「复制文案」按钮<br>
+                2. 打开微信，进入与父母的聊天<br>
+                3. 长按输入框，选择「粘贴」<br>
+                4. 发送即可
+            </div>
+
+            <div style="margin-top:16px; color:var(--color-muted); font-size:14px;">
+                也可以自己写一段话直接发给父母 ❤️
+            </div>
+
+            <a th:href="@{|/home/${family.accessToken}|}" class="btn btn-ghost" style="margin-top:12px;">返回日报</a>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        function copyText() {
+            var text = document.getElementById('reminderText').value;
+            var parentName = [[${ parent.name }]];
+            navigator.clipboard.writeText(text).then(function () {
+                alert('文案已复制，去微信粘贴给 ' + parentName + ' 吧');
+            }).catch(function () {
+                // 降级
+                var ta = document.getElementById('reminderText');
+                ta.select();
+                document.execCommand('copy');
+                alert('文案已复制');
+            });
+        }
+    </script>
+</body>
+
+</html>

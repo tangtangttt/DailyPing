@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加长辈</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="nav">❤️ 添加长辈</div>
+
+<div class="container">
+    <div class="card">
+        <h2 style="margin-top:0;">添加一位长辈</h2>
+        <p style="color:var(--color-muted); margin-top:0;">
+            添加后系统会自动生成专属二维码。每位长辈独立一码。
+        </p>
+
+        <form method="post" th:action="@{|/family/${family.id}/parent?token=${family.accessToken}|}">
+            <label>称呼（如「张妈妈」「张爸爸」）</label>
+            <input type="text" name="name" placeholder="比如：妈妈" required maxlength="20">
+
+            <label>关系</label>
+            <div class="option-grid cols-2" style="margin-top:8px;">
+                <label class="option" onclick="selectRelation(this, 'MOTHER')">
+                    <span class="icon">👩</span>
+                    <span>妈妈</span>
+                    <span class="check">✓</span>
+                </label>
+                <label class="option" onclick="selectRelation(this, 'FATHER')">
+                    <span class="icon">👨</span>
+                    <span>爸爸</span>
+                    <span class="check">✓</span>
+                </label>
+                <label class="option option-wide" onclick="selectRelation(this, 'OTHER')">
+                    <span class="icon">🧓</span>
+                    <span>其他长辈</span>
+                    <span class="check">✓</span>
+                </label>
+            </div>
+            <input type="hidden" name="relation" id="relationInput" value="MOTHER" required>
+
+            <button type="submit" class="btn btn-primary" style="margin-top:20px;">生成二维码</button>
+            <a th:href="@{|/home/${family.accessToken}|}" class="btn btn-ghost" style="margin-top:8px;">返回</a>
+        </form>
+    </div>
+</div>
+
+<script>
+    // 默认选中妈妈
+    document.addEventListener('DOMContentLoaded', function() {
+        var firstOption = document.querySelector('.option');
+        if (firstOption) {
+            selectRelation(firstOption, 'MOTHER');
+        }
+    });
+    function selectRelation(el, val) {
+        document.querySelectorAll('.option').forEach(function(o) { o.classList.remove('selected'); });
+        el.classList.add('selected');
+        document.getElementById('relationInput').value = val;
+    }
+</script>
+</body>
+</html>

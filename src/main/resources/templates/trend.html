@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>趋势</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="nav">
+    ❤️ <span th:text="${family.childName}"></span> 的趋势
+    <a th:href="@{|/home/${family.accessToken}|}">日报</a>
+    <a th:href="@{|/family/${family.id}/weekly?token=${family.accessToken}|}">周报</a>
+</div>
+
+<div class="container">
+    <div class="card" style="text-align:center;">
+        <h2 style="margin-top:0;">近30天心情日历</h2>
+        <p style="color:var(--color-muted); font-size:14px; margin-top:0;">
+            🟢 挺好 · 🟡 还行 · 🔴 不舒服 · ⬜ 未打卡
+        </p>
+    </div>
+
+    <div class="card" th:each="card : ${trendCards}" th:with="parent=${card.parent}">
+        <h3 style="margin-top:0;">
+            <span th:if="${parent.relation == 'FATHER'}">👨</span>
+            <span th:if="${parent.relation == 'MOTHER'}">👩</span>
+            <span th:if="${parent.relation == 'OTHER'}">🧓</span>
+            <span th:text="${parent.name}"></span>
+        </h3>
+
+        <!-- 心情日历 -->
+        <div class="mood-calendar">
+            <div th:each="day : ${card.dayList}"
+                 class="mood-cell"
+                 th:classappend="${day.mood == 'GOOD' ? 'mood-good' : (day.mood == 'OK' ? 'mood-ok' : (day.mood == 'BAD' ? 'mood-bad' : 'mood-pending'))}"
+                 th:title="${day.str}">
+            </div>
+        </div>
+        <div style="text-align:right; font-size:13px; color:var(--color-muted); margin-top:6px;">
+            ← 30天前　今天 →
+        </div>
+
+        <!-- 心情统计 -->
+        <div class="stat-row" style="margin-top:12px;">
+            <div class="stat-item"><div class="num" th:text="${card.good}" style="color:var(--color-good);"></div><div class="label">挺好</div></div>
+            <div class="stat-item"><div class="num" th:text="${card.ok}" style="color:var(--color-ok);"></div><div class="label">还行</div></div>
+            <div class="stat-item"><div class="num" th:text="${card.bad}" style="color:var(--color-bad);"></div><div class="label">不舒服</div></div>
+            <div class="stat-item"><div class="num" th:text="${card.pending}"></div><div class="label">未打卡</div></div>
+        </div>
+
+        <!-- 餐食分布 -->
+        <div style="margin-top:16px;">
+            <b>餐食分布：</b>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                <span class="badge badge-good" th:text="${'早饭 ' + card.breakfast}"></span>
+                <span class="badge badge-ok" th:text="${'午饭 ' + card.lunch}"></span>
+                <span class="badge badge-good" th:text="${'晚饭 ' + card.dinner}"></span>
+                <span class="badge badge-bad" th:text="${'未吃 ' + card.none}"></span>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${trendCards.isEmpty()}" class="card" style="text-align:center;">
+        <p style="color:var(--color-muted);">还没有添加长辈</p>
+    </div>
+
+    <a th:href="@{|/home/${family.accessToken}|}" class="btn btn-secondary" style="margin-top:8px;">返回日报</a>
+</div>
+</body>
+</html>

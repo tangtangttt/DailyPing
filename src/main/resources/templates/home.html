@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DailyPing · 今日日报</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <div class="nav">
+        ❤️ DailyPing 日报
+        <a th:href="@{|/family/${family.id}/weekly?token=${family.accessToken}|}">周报</a>
+        <a th:href="@{|/family/${family.id}/trend?token=${family.accessToken}|}">趋势</a>
+    </div>
+
+    <div class="container">
+        <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <!-- 顶部问候 -->
+        <div class="card" style="text-align:center;">
+            <div style="font-size:18px; color:var(--color-muted);" th:text="${todayStr}">日期</div>
+            <div class="breathe" style="font-size:24px; font-weight:600; margin-top:8px;" th:text="${greeting}">问候</div>
+            <div style="margin-top:8px;">
+                <span th:text="${'亲爱的 ' + family.childName + '　'}"></span>
+                <a th:href="@{|/family/${family.id}/add-parent-form?token=${family.accessToken}|}"
+                    style="color:var(--color-primary); font-size:15px; text-decoration:underline;">+ 添加长辈</a>
+            </div>
+        </div>
+
+        <!-- 父母卡片列表 -->
+        <div th:if="${!parentCards.isEmpty()}">
+            <div class="parent-card" th:each="card : ${parentCards}"
+                th:with="parent=${card.parent}, todayCheckin=${card.todayCheckin}, streak=${card.streak}"
+                th:classappend="${todayCheckin == null ? 'pending' : ''}">
+
+                <div class="header">
+                    <span class="name">
+                        <span th:if="${parent.relation == 'FATHER'}">👨</span>
+                        <span th:if="${parent.relation == 'MOTHER'}">👩</span>
+                        <span th:if="${parent.relation == 'OTHER'}">🧓</span>
+                        <span th:text="${parent.name}">张妈妈</span>
+                    </span>
+                    <a th:href="@{|/family/parent/${parent.id}/qrcode?token=${family.accessToken}|}"
+                        style="font-size:14px; color:var(--color-primary); text-decoration:underline;">查看二维码</a>
+                </div>
+
+                <div style="margin:8px 0;">
+                    <span th:if="${todayCheckin != null}" class="badge badge-good">✅ 已打卡 · <span
+                            th:text="${#temporals.format(todayCheckin.createdAt, 'HH:mm')}"></span></span>
+                    <span th:if="${todayCheckin == null}" class="badge badge-pending breathe">⏳ 还没收到消息</span>
+                    <span th:if="${streak > 0}" class="badge badge-streak" style="margin-left:6px;"
+                        th:text="${'连续 ' + streak + ' 天 🌟'}"></span>
+                </div>
+
+                <div th:if="${todayCheckin != null}" class="details">
+                    <div>吃了：<b
+                            th:text="${todayCheckin.meal == 'BREAKFAST' ? '早饭' : (todayCheckin.meal == 'LUNCH' ? '午饭' : (todayCheckin.meal == 'DINNER' ? '晚饭' : '今天还没吃'))}"></b>
+                    </div>
+                    <div>感觉：
+                        <span th:if="${todayCheckin.mood == 'GOOD'}">😊 挺好</span>
+                        <span th:if="${todayCheckin.mood == 'OK'}">🙂 还行</span>
+                        <span th:if="${todayCheckin.mood == 'BAD'}" class="badge badge-bad">😞 不舒服</span>
+                    </div>
+                    <div th:if="${todayCheckin.note != null and !todayCheckin.note.isEmpty()}">备注：<span
+                            th:text="${todayCheckin.note}"></span></div>
+                    <div th:if="${todayCheckin.byChild}" style="font-size:14px; color:var(--color-muted);">（由你代报平安）
+                    </div>
+                </div>
+
+                <div th:if="${todayCheckin == null}" class="details">
+                    <div style="margin-bottom:8px;">建议主动联系或发个温馨提醒</div>
+                </div>
+
+                <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                    <a th:href="@{|/family/parent/${parent.id}/history?token=${family.accessToken}|}"
+                        class="btn btn-secondary" style="width:auto; padding:8px 14px; font-size:15px;">查看历史</a>
+                    <a th:href="@{|/family/parent/${parent.id}/checkin-for?token=${family.accessToken}|}"
+                        class="btn btn-secondary" style="width:auto; padding:8px 14px; font-size:15px;">代打卡</a>
+                    <a th:if="${todayCheckin == null}"
+                        th:href="@{|/family/parent/${parent.id}/remind?token=${family.accessToken}|}"
+                        class="btn btn-primary" style="width:auto; padding:8px 14px; font-size:15px;">温馨提醒</a>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${parentCards.isEmpty()}" class="card" style="text-align:center;">
+            <p>还没有添加长辈，先添加一位吧 ❤️</p>
+            <a th:href="@{|/family/${family.id}/add-parent-form?token=${family.accessToken}|}"
+                class="btn btn-primary">添加长辈</a>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">父母没扫码习惯？</h3>
+            <p style="color:var(--color-muted); margin:0; font-size:15px;">
+                在每位长辈的「查看二维码」页面，可以复制专属打卡链接，发给父母存到微信收藏，效果等同扫码。
+            </p>
+        </div>
+
+        <div class="footer-hint">
+            本页链接请收藏：<br>
+            <span th:text="${'http://localhost:8080/home/' + family.accessToken}"></span>
+        </div>
+    </div>
+</body>
+
+</html>
