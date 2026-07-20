@@ -24,6 +24,11 @@ public class CheckinService {
         return checkinRepo.findByParentIdAndCheckinDate(parentId, LocalDate.now());
     }
 
+    /** 查询指定日期是否已打卡 */
+    public Optional<Checkin> findCheckinOnDate(Long parentId, LocalDate date) {
+        return checkinRepo.findByParentIdAndCheckinDate(parentId, date);
+    }
+
     /** 提交打卡：若今日已存在则覆盖（父母选错可重新报） */
     @Transactional
     public Checkin submitCheckin(Parent parent, String meal, String mood, String note, boolean byChild) {

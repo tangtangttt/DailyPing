@@ -20,7 +20,7 @@
         <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
 
         <!-- 顶部问候 -->
-        <div class="card" style="text-align:center;">
+        <div class="card" style="text-align:center;" th:classappend="${hasSeriousAlert ? 'serious-alert' : ''}">
             <div style="font-size:18px; color:var(--color-muted);" th:text="${todayStr}">日期</div>
             <div class="breathe" style="font-size:24px; font-weight:600; margin-top:8px;" th:text="${greeting}">问候</div>
             <div style="margin-top:8px;">
@@ -32,9 +32,10 @@
 
         <!-- 父母卡片列表 -->
         <div th:if="${!parentCards.isEmpty()}">
-            <div class="parent-card" th:each="card : ${parentCards}"
-                th:with="parent=${card.parent}, todayCheckin=${card.todayCheckin}, streak=${card.streak}"
-                th:classappend="${todayCheckin == null ? 'pending' : ''}">
+            <div class="parent-card" th:each="card : ${parentCards}" th:with="parent=${card.parent}, todayCheckin=${card.todayCheckin}, streak=${card.streak}, 
+                         pending=${card.pending}, pastReminder=${card.pastReminder}, 
+                         consecutiveBad=${card.consecutiveBad}"
+                th:classappend="${(todayCheckin == null ? 'pending ' : '') + (consecutiveBad != null and consecutiveBad >= 2 ? 'serious-alert' : '')}">
 
                 <div class="header">
                     <span class="name">
@@ -50,9 +51,17 @@
                 <div style="margin:8px 0;">
                     <span th:if="${todayCheckin != null}" class="badge badge-good">✅ 已打卡 · <span
                             th:text="${#temporals.format(todayCheckin.createdAt, 'HH:mm')}"></span></span>
-                    <span th:if="${todayCheckin == null}" class="badge badge-pending breathe">⏳ 还没收到消息</span>
+                    <span th:if="${todayCheckin == null && !pastReminder}" class="badge badge-pending breathe">⏳
+                        还没收到消息</span>
+                    <span th:if="${todayCheckin == null && pastReminder}" class="badge badge-urgent breathe">⚠️
+                        已过提醒时间</span>
                     <span th:if="${streak > 0}" class="badge badge-streak" style="margin-left:6px;"
                         th:text="${'连续 ' + streak + ' 天 🌟'}"></span>
+                </div>
+
+                <!-- 连续2天不舒服的醒目警告 -->
+                <div th:if="${consecutiveBad >= 2}" class="alert alert-urgent" style="margin:8px 0;">
+                    ⚠️ 已连续 <b th:text="${consecutiveBad}"></b> 天感觉不舒服，请尽快联系！
                 </div>
 
                 <div th:if="${todayCheckin != null}" class="details">
@@ -71,7 +80,10 @@
                 </div>
 
                 <div th:if="${todayCheckin == null}" class="details">
-                    <div style="margin-bottom:8px;">建议主动联系或发个温馨提醒</div>
+                    <div th:if="${pastReminder}" style="margin-bottom:8px; color:var(--color-urgent); font-weight:500;">
+                        已经过了提醒时间，建议尽快打电话问问 📞
+                    </div>
+                    <div th:if="${!pastReminder}" style="margin-bottom:8px;">建议主动联系或发个温馨提醒</div>
                 </div>
 
                 <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">

@@ -4,26 +4,33 @@
    ============================================ */
 
 :root {
-    --color-primary: #FF8C42;       /* 暖橙色 */
-    --color-primary-light: #FFB627; /* 暖橙浅 */
-    --color-bg: #FFF8F0;            /* 米白底 */
+    --color-primary: #FF8C42;
+    /* 暖橙色 */
+    --color-primary-light: #FFB627;
+    /* 暖橙浅 */
+    --color-bg: #FFF8F0;
+    /* 米白底 */
     --color-card: #FFFFFF;
     --color-text: #3D2C1E;
     --color-muted: #8B7355;
     --color-good: #4CAF50;
     --color-ok: #FFA000;
     --color-bad: #E57373;
+    --color-urgent: #D32F2F;
+    /* 紧急红 */
     --color-border: #F0E0CC;
     --shadow: 0 2px 12px rgba(255, 140, 66, 0.08);
     --radius: 18px;
 }
 
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
-                 "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+        "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
     background: var(--color-bg);
     color: var(--color-text);
     font-size: 18px;
@@ -47,6 +54,7 @@ body {
     font-weight: 600;
     box-shadow: var(--shadow);
 }
+
 .nav a {
     color: white;
     text-decoration: none;
@@ -64,10 +72,12 @@ body {
     box-shadow: var(--shadow);
     border: 1px solid var(--color-border);
 }
+
 .card h2 {
     margin: 0 0 12px;
     font-size: 22px;
 }
+
 .card h3 {
     margin: 0 0 8px;
     font-size: 20px;
@@ -88,17 +98,23 @@ body {
     transition: transform 0.1s ease, box-shadow 0.2s ease;
     min-height: 56px;
 }
-.btn:active { transform: scale(0.98); }
+
+.btn:active {
+    transform: scale(0.98);
+}
+
 .btn-primary {
     background: var(--color-primary);
     color: white;
     box-shadow: 0 4px 14px rgba(255, 140, 66, 0.4);
 }
+
 .btn-secondary {
     background: #FFF;
     color: var(--color-text);
     border: 2px solid var(--color-primary);
 }
+
 .btn-ghost {
     background: transparent;
     color: var(--color-muted);
@@ -121,11 +137,18 @@ textarea {
     color: var(--color-text);
     font-family: inherit;
 }
-input:focus, textarea:focus {
+
+input:focus,
+textarea:focus {
     outline: none;
     border-color: var(--color-primary);
 }
-label { display: block; margin: 12px 0 6px; font-weight: 500; }
+
+label {
+    display: block;
+    margin: 12px 0 6px;
+    font-weight: 500;
+}
 
 /* 选项按钮组 */
 .option-grid {
@@ -134,8 +157,14 @@ label { display: block; margin: 12px 0 6px; font-weight: 500; }
     gap: 12px;
     margin: 12px 0;
 }
-.option-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
-.option-grid .option-wide { grid-column: 1 / -1; }
+
+.option-grid.cols-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.option-grid .option-wide {
+    grid-column: 1 / -1;
+}
 
 .option {
     padding: 16px 8px;
@@ -154,13 +183,22 @@ label { display: block; margin: 12px 0 6px; font-weight: 500; }
     user-select: none;
     position: relative;
 }
-.option:hover { border-color: var(--color-primary-light); }
+
+.option:hover {
+    border-color: var(--color-primary-light);
+}
+
 .option.selected {
     border-color: var(--color-primary);
     background: #FFF4E6;
     box-shadow: 0 2px 10px rgba(255, 140, 66, 0.25);
 }
-.option .icon { font-size: 32px; margin-bottom: 4px; }
+
+.option .icon {
+    font-size: 32px;
+    margin-bottom: 4px;
+}
+
 .option .check {
     position: absolute;
     top: 4px;
@@ -175,9 +213,14 @@ label { display: block; margin: 12px 0 6px; font-weight: 500; }
     align-items: center;
     justify-content: center;
 }
-.option.selected .check { display: flex; }
 
-input[type="radio"] { display: none; }
+.option.selected .check {
+    display: flex;
+}
+
+input[type="radio"] {
+    display: none;
+}
 
 /* 状态标签 */
 .badge {
@@ -187,17 +230,92 @@ input[type="radio"] { display: none; }
     font-size: 14px;
     font-weight: 500;
 }
-.badge-good { background: #E8F5E9; color: #2E7D32; }
-.badge-ok { background: #FFF8E1; color: #F57F17; }
-.badge-bad { background: #FFEBEE; color: #C62828; }
-.badge-pending { background: #F5F5F5; color: #757575; }
-.badge-streak { background: #FFF4E6; color: #E65100; }
+
+.badge-good {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.badge-ok {
+    background: #FFF8E1;
+    color: #F57F17;
+}
+
+.badge-bad {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+.badge-pending {
+    background: #F5F5F5;
+    color: #757575;
+}
+
+.badge-streak {
+    background: #FFF4E6;
+    color: #E65100;
+}
+
+.badge-urgent {
+    background: #FFEBEE;
+    color: #C62828;
+    border: 2px solid #C62828;
+    font-weight: 600;
+}
 
 /* 提示信息 */
-.alert { padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; font-size: 16px; }
-.alert-error { background: #FFEBEE; color: #C62828; }
-.alert-success { background: #E8F5E9; color: #2E7D32; }
-.alert-info { background: #E3F2FD; color: #1565C0; }
+.alert {
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+.alert-error {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+.alert-success {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.alert-info {
+    background: #E3F2FD;
+    color: #1565C0;
+}
+
+.alert-urgent {
+    background: #FFCDD2;
+    color: #B71C1C;
+    font-weight: 600;
+    border-left: 4px solid #B71C1C;
+}
+
+/* 严重警告卡片 */
+.parent-card.serious-alert {
+    border-left-color: #D32F2F;
+    background: #FFF5F5;
+    animation: urgentPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes urgentPulse {
+
+    0%,
+    100% {
+        box-shadow: 0 2px 12px rgba(211, 47, 47, 0.1);
+    }
+
+    50% {
+        box-shadow: 0 4px 20px rgba(211, 47, 47, 0.3);
+    }
+}
+
+.card.serious-alert {
+    border: 2px solid #D32F2F;
+    background: #FFEBEE !important;
+}
 
 /* 父母打卡页：超大字体、超简布局 */
 .parent-page {
@@ -205,17 +323,20 @@ input[type="radio"] { display: none; }
     margin: 0 auto;
     padding: 16px;
 }
+
 .parent-page .title {
     font-size: 26px;
     font-weight: 600;
     text-align: center;
     margin: 16px 0 24px;
 }
+
 .parent-page .section-label {
     font-size: 22px;
     margin: 20px 0 8px;
     font-weight: 600;
 }
+
 .parent-page .btn-primary {
     font-size: 24px;
     padding: 18px;
@@ -230,7 +351,11 @@ input[type="radio"] { display: none; }
     text-align: center;
     box-shadow: var(--shadow);
 }
-.qr-box img { max-width: 100%; height: auto; }
+
+.qr-box img {
+    max-width: 100%;
+    height: auto;
+}
 
 /* 子女端首页父母卡片 */
 .parent-card {
@@ -241,16 +366,33 @@ input[type="radio"] { display: none; }
     box-shadow: var(--shadow);
     border-left: 6px solid var(--color-primary);
 }
-.parent-card.pending { border-left-color: var(--color-bad); }
+
+.parent-card.pending {
+    border-left-color: var(--color-bad);
+}
+
 .parent-card .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 8px;
 }
-.parent-card .name { font-size: 22px; font-weight: 600; }
-.parent-card .relation { color: var(--color-muted); font-size: 16px; }
-.parent-card .details { margin-top: 8px; font-size: 16px; color: var(--color-muted); }
+
+.parent-card .name {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.parent-card .relation {
+    color: var(--color-muted);
+    font-size: 16px;
+}
+
+.parent-card .details {
+    margin-top: 8px;
+    font-size: 16px;
+    color: var(--color-muted);
+}
 
 /* 周报 / 趋势 */
 .stat-row {
@@ -258,6 +400,7 @@ input[type="radio"] { display: none; }
     gap: 12px;
     flex-wrap: wrap;
 }
+
 .stat-item {
     flex: 1;
     min-width: 100px;
@@ -266,8 +409,17 @@ input[type="radio"] { display: none; }
     border-radius: 12px;
     text-align: center;
 }
-.stat-item .num { font-size: 28px; font-weight: 700; color: var(--color-primary); }
-.stat-item .label { font-size: 14px; color: var(--color-muted); }
+
+.stat-item .num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.stat-item .label {
+    font-size: 14px;
+    color: var(--color-muted);
+}
 
 /* 心情日历格子 */
 .mood-calendar {
@@ -276,6 +428,7 @@ input[type="radio"] { display: none; }
     gap: 4px;
     margin-top: 8px;
 }
+
 .mood-cell {
     aspect-ratio: 1;
     border-radius: 6px;
@@ -285,34 +438,70 @@ input[type="radio"] { display: none; }
     align-items: center;
     justify-content: center;
 }
-.mood-good { background: #81C784; }
-.mood-ok { background: #FFD54F; }
-.mood-bad { background: #E57373; color: white; }
-.mood-pending { background: #ECECEC; color: #BBB; }
+
+.mood-good {
+    background: #81C784;
+}
+
+.mood-ok {
+    background: #FFD54F;
+}
+
+.mood-bad {
+    background: #E57373;
+    color: white;
+}
+
+.mood-pending {
+    background: #ECECEC;
+    color: #BBB;
+}
 
 /* 庆祝动画（打卡成功） */
 .celebrate {
     position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     pointer-events: none;
     z-index: 1000;
 }
+
 .celebrate .heart {
     position: absolute;
     font-size: 28px;
     animation: fall 2s ease-out forwards;
 }
+
 @keyframes fall {
-    0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
-    100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    0% {
+        transform: translateY(-50px) rotate(0deg);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+    }
 }
 
 /* 顶部呼吸提醒（子女端未打卡） */
 @keyframes breathe {
-    0%, 100% { opacity: 0.7; }
-    50% { opacity: 1; }
+
+    0%,
+    100% {
+        opacity: 0.7;
+    }
+
+    50% {
+        opacity: 1;
+    }
 }
-.breathe { animation: breathe 2s ease-in-out infinite; }
+
+.breathe {
+    animation: breathe 2s ease-in-out infinite;
+}
 
 /* 底部小字（防误触） */
 .footer-hint {
@@ -321,12 +510,29 @@ input[type="radio"] { display: none; }
     font-size: 14px;
     margin-top: 24px;
 }
-.footer-hint a { color: var(--color-muted); text-decoration: underline; }
+
+.footer-hint a {
+    color: var(--color-muted);
+    text-decoration: underline;
+}
 
 /* 响应式 */
 @media (max-width: 480px) {
-    body { font-size: 17px; }
-    .container { padding: 12px; }
-    .parent-page .title { font-size: 24px; }
-    .option { font-size: 18px; padding: 12px 4px; min-height: 60px; }
+    body {
+        font-size: 17px;
+    }
+
+    .container {
+        padding: 12px;
+    }
+
+    .parent-page .title {
+        font-size: 24px;
+    }
+
+    .option {
+        font-size: 18px;
+        padding: 12px 4px;
+        min-height: 60px;
+    }
 }

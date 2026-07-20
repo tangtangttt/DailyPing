@@ -3,6 +3,7 @@ package com.dailyping.controller;
 import com.dailyping.model.Checkin;
 import com.dailyping.model.Family;
 import com.dailyping.model.Parent;
+import com.dailyping.service.AIService;
 import com.dailyping.service.CheckinService;
 import com.dailyping.service.FamilyService;
 import com.dailyping.service.QrCodeService;
@@ -27,11 +28,14 @@ public class FamilyController {
     private final FamilyService familyService;
     private final CheckinService checkinService;
     private final QrCodeService qrCodeService;
+    private final AIService aiService;
 
-    public FamilyController(FamilyService familyService, CheckinService checkinService, QrCodeService qrCodeService) {
+    public FamilyController(FamilyService familyService, CheckinService checkinService,
+            QrCodeService qrCodeService, AIService aiService) {
         this.familyService = familyService;
         this.checkinService = checkinService;
         this.qrCodeService = qrCodeService;
+        this.aiService = aiService;
     }
 
     /** 添加父母 */
@@ -178,9 +182,15 @@ public class FamilyController {
 
         List<Parent> parents = familyService.findParents(familyId);
         Map<String, Object> parentStats = new HashMap<>();
+        List<String> parentNames = new ArrayList<>();
+        Map<String, List<Checkin>> parentCheckins = new HashMap<>();
+        
         for (Parent p : parents) {
-            Map<String, Object> stat = new HashMap<>();
+            parentNames.add(p.getName());
             List<Checkin> week = checkinService.findRecentCheckins(p.getId(), 7);
+            parentCheckins.put(p.getName(), week);
+            
+            Map<String, Object> stat = new HashMap<>();
             long badCount = week.stream().filter(c -> "BAD".equals(c.getMood())).count();
             long goodCount = week.stream().filter(c -> "GOOD".equals(c.getMood())).count();
             stat.put("week", week);
@@ -190,11 +200,15 @@ public class FamilyController {
             parentStats.put(p.getName(), stat);
         }
 
+        // AI生成拟人化周报总结
+        String aiSummary = aiService.generateWeeklyReport(parentNames, parentCheckins);
+
         model.addAttribute("family", family);
         model.addAttribute("parents", parents);
         model.addAttribute("parentStats", parentStats);
         model.addAttribute("weekStart", monday);
         model.addAttribute("weekEnd", today);
+        model.addAttribute("aiSummary", aiSummary);
         return "weekly";
     }
 

@@ -67,35 +67,54 @@ public class HomeController {
 
         // 计算每位父母今日打卡状态、连续天数
         LocalDate today = LocalDate.now();
-        int reminderHour = 21; // 简单硬编码，后面可改配置
+        int reminderHour = 21;
+        boolean isPastReminderTime = LocalDateTime.now().getHour() >= reminderHour;
         int pendingCount = 0;
         boolean hasBad = false;
+        boolean hasSeriousAlert = false; // 连续2天不舒服的严重警报
         List<Map<String, Object>> parentCards = new ArrayList<>();
+        
         for (Parent p : parents) {
             Map<String, Object> card = new HashMap<>();
             card.put("parent", p);
             Optional<Checkin> todayCheckin = checkinService.findTodayCheckin(p.getId());
             card.put("todayCheckin", todayCheckin.orElse(null));
             card.put("streak", familyService.calcStreakDays(p.getId()));
+            
+            // 检查是否未打卡
             if (todayCheckin.isEmpty()) {
                 pendingCount++;
+                card.put("pending", true);
+                card.put("pastReminder", isPastReminderTime);
             }
+            
+            // 检查今天是否不舒服
             if (todayCheckin.isPresent() && "BAD".equals(todayCheckin.get().getMood())) {
                 hasBad = true;
+                card.put("todayBad", true);
             }
+            
+            // 检查连续2天不舒服
+            int consecutiveBadDays = checkConsecutiveBadDays(p.getId());
+            card.put("consecutiveBad", consecutiveBadDays);
+            if (consecutiveBadDays >= 2) {
+                hasSeriousAlert = true;
+            }
+            
             parentCards.add(card);
         }
 
         String greeting;
         if (parents.isEmpty()) {
             greeting = "欢迎使用 DailyPing，先添加一位长辈吧 ❤️";
+        } else if (hasSeriousAlert) {
+            greeting = "⚠️ 有长辈连续多日感觉不舒服，请尽快联系！";
         } else if (pendingCount == 0) {
             greeting = hasBad ? "今天有长辈感觉不舒服，建议联系一下 🌥" : "今天爸妈都报了平安，安心工作吧 ☀️";
         } else {
-            greeting = "还有 " + pendingCount + " 位长辈尚未打卡";
-            if (LocalDateTime.now().getHour() >= reminderHour) {
-                greeting += "，可以打个电话问问 📞";
-            }
+            greeting = isPastReminderTime 
+                ? "还有 " + pendingCount + " 位长辈尚未打卡，已经过了提醒时间 📞" 
+                : "还有 " + pendingCount + " 位长辈尚未打卡";
         }
 
         model.addAttribute("family", family);
@@ -103,7 +122,26 @@ public class HomeController {
         model.addAttribute("greeting", greeting);
         model.addAttribute("today", today);
         model.addAttribute("todayStr", today.format(DateTimeFormatter.ofPattern("yyyy年MM月dd日 EEEE")));
+        model.addAttribute("isPastReminderTime", isPastReminderTime);
+        model.addAttribute("pendingCount", pendingCount);
+        model.addAttribute("hasSeriousAlert", hasSeriousAlert);
         return "home";
+    }
+
+    /** 检查连续不舒服的天数 */
+    private int checkConsecutiveBadDays(Long parentId) {
+        int count = 0;
+        LocalDate date = LocalDate.now();
+        while (true) {
+            Optional<Checkin> checkin = checkinService.findCheckinOnDate(parentId, date);
+            if (checkin.isPresent() && "BAD".equals(checkin.get().getMood())) {
+                count++;
+                date = date.minusDays(1);
+            } else {
+                break;
+            }
+        }
+        return count;
     }
 
     /** 添加长辈表单页 */

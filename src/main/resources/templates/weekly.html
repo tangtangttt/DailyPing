@@ -67,11 +67,14 @@
 
     <div class="card" style="background:#FFF9F0;">
         <h3 style="margin-top:0;">💌 给 <span th:text="${family.childName}"></span> 的话</h3>
-        <p style="margin:0; line-height:2; font-size:16px;">
-            <span th:if="${#lists.size(parents) == 0}">这周还没有添加长辈，去日报页添加一位吧 ❤️</span>
-            <span th:if="${#lists.size(parents) > 0}">
-                看来这周家里人都在好好生活，您也能放宽心忙自己的事。<br>
-                周末有空，给家里打个电话吧，他们肯定想你了。 🏠
+        <p style="margin:0; line-height:2; font-size:16px; white-space:pre-line;">
+            <span th:if="${aiSummary != null and !aiSummary.isEmpty()}" th:text="${aiSummary}"></span>
+            <span th:if="${aiSummary == null or aiSummary.isEmpty()}">
+                <span th:if="${#lists.size(parents) == 0}">这周还没有添加长辈，去日报页添加一位吧 ❤️</span>
+                <span th:if="${#lists.size(parents) > 0}">
+                    看来这周家里人都在好好生活，您也能放宽心忙自己的事。<br>
+                    周末有空，给家里打个电话吧，他们肯定想你了。 🏠
+                </span>
             </span>
         </p>
     </div>

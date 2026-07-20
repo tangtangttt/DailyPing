@@ -17,11 +17,8 @@
     <div th:if="${todayCheckin != null}" class="card" style="text-align:center; background:#FFF9F0;">
         <div style="font-size:60px;">❤️</div>
         <div class="title" th:text="${'已给 ' + family.childName + ' 报平安'}">已给 XXX 报平安</div>
-        <div style="font-size:18px; margin:12px 0;">
-            今天吃了：<b th:text="${todayCheckin.meal == 'BREAKFAST' ? '早饭' : (todayCheckin.meal == 'LUNCH' ? '午饭' : (todayCheckin.meal == 'DINNER' ? '晚饭' : '今天还没吃'))}"></b>
-        </div>
-        <div style="font-size:18px; margin:12px 0;">
-            感觉：
+        <div style="font-size:20px; margin:16px 0;">
+            今天状态：
             <span th:if="${todayCheckin.mood == 'GOOD'}">😊 挺好</span>
             <span th:if="${todayCheckin.mood == 'OK'}">🙂 还行</span>
             <span th:if="${todayCheckin.mood == 'BAD'}">😞 不舒服</span>
